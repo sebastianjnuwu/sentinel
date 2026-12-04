@@ -13,7 +13,7 @@ pub fn collect(dir: &Path) -> ProjectScan {
     let direct = parse::to_direct(&deps);
     let pairs = crate::pool::map_bounded(&deps, |(name, current)| {
         let key = format!("cargo:{name}");
-        let (latest, license) = if let Some(hit) = crate::cache::get(&key) { hit } else {
+        let (latest, license) = if let Some(hit) = crate::cache::get_for(&key, current) { hit } else {
             let url = format!("https://crates.io/api/v1/crates/{name}");
             let mut resp = crate::http::agent().get(&url).header("User-Agent", crate::http::user_agent()).call().ok()?;
             let data: Value = resp.body_mut().read_json().ok()?;

@@ -9,11 +9,13 @@ pub struct SentinelConfig {
     pub ignore_dirs: Vec<String>,
     pub deny_licenses: Vec<String>,
     pub check_updates: bool,
+    pub show_all: bool,
+    pub no_emoji: bool,
 }
 
 impl Default for SentinelConfig {
     fn default() -> Self {
-        Self { ignore_packages: Vec::new(), ignore_dirs: Vec::new(), deny_licenses: Vec::new(), check_updates: true }
+        Self { ignore_packages: Vec::new(), ignore_dirs: Vec::new(), deny_licenses: Vec::new(), check_updates: true, show_all: false, no_emoji: false }
     }
 }
 
@@ -40,10 +42,7 @@ fn next_assignment<'a>(lines: &mut impl Iterator<Item = &'a str>) -> Option<(Str
         let Some((k, v)) = t.split_once('=') else { continue };
         let mut val = v.trim().to_string();
         if val.starts_with('[') && !val.contains(']') {
-            for next in lines.by_ref() {
-                val.push('\n'); val.push_str(next);
-                if next.contains(']') { break; }
-            }
+            for next in lines.by_ref() { val.push('\n'); val.push_str(next); if next.contains(']') { break; } }
         }
         return Some((k.trim().to_string(), val));
     }
@@ -55,11 +54,14 @@ pub fn load(root: &Path) -> SentinelConfig {
     let Ok(text) = fs::read_to_string(root.join("sentinel.toml")) else { return cfg };
     let mut lines = text.lines();
     while let Some((k, v)) = next_assignment(&mut lines) {
+        let b = v.split('#').next().unwrap_or("").trim();
         match k.as_str() {
             "ignore_packages" => cfg.ignore_packages = parse_str_array(&v),
             "ignore_dirs" => cfg.ignore_dirs = parse_str_array(&v),
             "deny_licenses" => cfg.deny_licenses = parse_str_array(&v),
-            "check_updates" => cfg.check_updates = v.split('#').next().unwrap_or("").trim() != "false",
+            "check_updates" => cfg.check_updates = b != "false",
+            "show_all" => cfg.show_all = b == "true",
+            "no_emoji" => cfg.no_emoji = b == "true",
             _ => {}
         }
     }

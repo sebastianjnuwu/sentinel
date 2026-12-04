@@ -7,6 +7,7 @@ pub struct CliOpts {
     pub fail_on_cve: bool,
     pub fail_on_major: bool,
     pub no_cache: bool,
+    pub no_emoji: bool,
     pub max_depth: usize,
 }
 
@@ -19,22 +20,20 @@ pub fn parse() -> CliOpts {
     let args: Vec<String> = env::args().skip(1).collect();
     let mut o = CliOpts {
         root: PathBuf::new(), json: false, sarif: false,
-        fail_on_cve: false, fail_on_major: false, no_cache: false, max_depth: 3,
+        fail_on_cve: false, fail_on_major: false, no_cache: false, no_emoji: false, max_depth: 3,
     };
     let (mut root, mut i) = (None, 0);
     while i < args.len() {
         match args[i].as_str() {
             "-h" | "--help" => { print_help(); process::exit(0); }
             "-V" | "--version" => { println!("sentinel {}", env!("CARGO_PKG_VERSION")); process::exit(0); }
-            "-u" | "--update" => {
-                if let Err(e) = crate::update::run_self_update() { die(&e); }
-                process::exit(0);
-            }
+            "-u" | "--update" => { if let Err(e) = crate::update::run_self_update() { die(&e); } process::exit(0); }
             "--json" => o.json = true,
             "--sarif" => o.sarif = true,
             "--fail-on-cve" => o.fail_on_cve = true,
             "--fail-on-major" => o.fail_on_major = true,
             "--no-cache" => o.no_cache = true,
+            "--no-emoji" => o.no_emoji = true,
             "--depth" => {
                 let raw = args.get(i + 1).unwrap_or_else(|| die("--depth requires a number"));
                 o.max_depth = raw.parse().unwrap_or_else(|_| die(&format!("invalid --depth: {raw}")));
@@ -61,7 +60,8 @@ fn print_help() {
     println!("  --fail-on-cve     Exit with code 1 if any CVE/GHSA is found");
     println!("  --fail-on-major   Exit with code 1 if any MAJOR update is found");
     println!("  --depth <N>       Max directory scan depth (default: 3)");
-    println!("  --no-cache        Bypass 15-min local registry cache");
+    println!("  --no-cache        Bypass local registry cache");
+    println!("  --no-emoji        Disable emojis while keeping colors");
     println!("  -u, --update      Download and install the latest Sentinel release");
     println!("  -V, --version     Print version");
     println!("  -h, --help        Print help");

@@ -19,7 +19,7 @@ pub fn render(opts: &CliOpts, report: &Report, lock_vulns: &LockVulns, elapsed: 
         });
         println!("{}", serde_json::to_string_pretty(&out).unwrap_or_default());
     } else if report.is_empty() && lock_vulns.is_empty() {
-        println!("✅ All packages are up to date and no lockfile vulnerabilities found.");
+        println!("{}All packages are up to date and no lockfile vulnerabilities found.", crate::console::e("✅ "));
     } else {
         let lock_cve_count: usize = lock_vulns.values().flatten().map(|v| v.ids.len()).sum();
         if !report.is_empty() || lock_cve_count > 0 {

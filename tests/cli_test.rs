@@ -58,4 +58,8 @@ fn piped_and_no_color_emit_no_ansi_escapes() {
         .unwrap();
     let stdout = String::from_utf8_lossy(&out.stdout);
     assert!(!stdout.contains('\x1b'));
+
+    let no_em = run(&["--no-emoji", tmp.s()]);
+    let s2 = String::from_utf8_lossy(&no_em.stdout);
+    assert!(!s2.contains('🛡') && !s2.contains('📦') && !s2.contains('🔒'));
 }

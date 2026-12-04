@@ -32,7 +32,7 @@ pub fn collect(dir: &Path) -> ProjectScan {
     let direct = deps.iter().map(|(n, v)| ("npm", n.clone(), v.clone())).collect();
     let pairs = crate::pool::map_bounded(&deps, |(name, current)| {
         let key = format!("npm:{name}");
-        let (latest, license) = if let Some(hit) = crate::cache::get(&key) { hit } else {
+        let (latest, license) = if let Some(hit) = crate::cache::get_for(&key, current) { hit } else {
             let url = format!("https://registry.npmjs.org/{name}/latest");
             let data: Value = crate::http::agent().get(&url).call().ok()?.into_body().read_json().ok()?;
             let lat = data.get("version").and_then(Value::as_str)?.to_string();

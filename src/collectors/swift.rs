@@ -26,7 +26,7 @@ pub fn collect(dir: &Path) -> (Vec<OutdatedPkg>, Vec<LockEntry>) {
     let out = crate::pool::map_bounded(&pins, |(name, url, cur)| {
         let repo = url.strip_prefix("github.com/")?;
         let key = format!("swift:{repo}");
-        let latest = if let Some((t, _)) = crate::cache::get(&key) { t } else {
+        let latest = if let Some((t, _)) = crate::cache::get_for(&key, cur) { t } else {
             let mut req = crate::http::agent().get(&format!("https://api.github.com/repos/{repo}/releases/latest"))
                 .header("User-Agent", crate::http::user_agent());
             if let Some(t) = token.as_deref() { req = req.header("Authorization", &format!("Bearer {t}")); }

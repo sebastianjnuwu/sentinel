@@ -19,9 +19,9 @@ fn maps_all_ecosystem_icons_and_update_hints() {
     for (m, ic) in [("npm", "🟩"), ("go", "🐹"), ("cargo", "🦀"), ("pip", "🐍"), ("composer", "🐘"), ("dotnet", "🟣"), ("maven", "☕"), ("bundler", "💎"), ("pub", "🐦"), ("hex", "⚡"), ("swiftpm", "🍎"), ("terraform", "🧱"), ("docker", "🐳"), ("actions", "🐙"), ("other", "📦")] {
         assert_eq!(icons::manager_icon(m), ic);
     }
-    assert_eq!(icons::severity_style("MAJOR").0, "🔴");
-    assert_eq!(icons::severity_style("MINOR").0, "🟡");
-    assert_eq!(icons::severity_style("PATCH").0, "🟢");
+    assert_eq!(icons::severity_style("MAJOR").0.trim(), "🔴");
+    assert_eq!(icons::severity_style("MINOR").0.trim(), "🟡");
+    assert_eq!(icons::severity_style("PATCH").0.trim(), "🟢");
     assert!(icons::update_cmd("npm", true).contains("@latest"));
     assert_eq!(icons::update_cmd("cargo", false), "cargo update");
 }

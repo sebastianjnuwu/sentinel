@@ -36,7 +36,7 @@ pub fn maybe_print_notice(latest: Option<String>) {
     let (cur, lat) = (env!("CARGO_PKG_VERSION"), clean_ver(&lat_tag));
     if is_newer(cur, &lat) {
         let (yel, cyan, rst) = (crate::console::c("\x1b[1;33m"), crate::console::c("\x1b[36m"), crate::console::c("\x1b[0m"));
-        println!("⬆️  {yel}New Sentinel version available:{rst} v{cur} → v{lat} {cyan}(run 'sentinel -u' to update){rst}");
+        println!("{}{yel}New Sentinel version available:{rst} v{cur} → v{lat} {cyan}(run 'sentinel -u' to update){rst}", crate::console::e("⬆️  "));
     }
 }
 

@@ -41,7 +41,7 @@ pub fn collect(dir: &Path) -> Vec<OutdatedPkg> {
     let deps = parse_go_direct(dir);
     crate::pool::map_bounded(&deps, |(name, current)| {
         let key = format!("go:{name}");
-        let latest = if let Some((t, _)) = crate::cache::get(&key) { t } else {
+        let latest = if let Some((t, _)) = crate::cache::get_for(&key, current) { t } else {
             let url = format!("https://proxy.golang.org/{}/@latest", escape_mod(name));
             let data: Value = crate::http::agent().get(&url).call().ok()?.into_body().read_json().ok()?;
             let lat = clean_ver(data.get("Version")?.as_str()?);
