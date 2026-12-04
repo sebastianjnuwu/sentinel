@@ -1,9 +1,19 @@
-# Sentinel configuration
-# Packages to ignore from outdated reports
+# Sentinel configuration (all options are optional)
+
+# (optional, default: []) Packages to ignore from outdated, license, and CVE reports
 ignore_packages = []
 
-# Extra directories to skip during recursive discovery
+# (optional, default: []) Extra directories to skip during recursive discovery
 ignore_dirs = ["target", "assets"]
 
-# Copyleft or restricted licenses to flag
+# (optional, default: []) Copyleft or restricted licenses that fail the scan
 deny_licenses = ["GPL", "AGPL"]
+
+# (optional, default: true) Show a non-blocking notice when a newer Sentinel release exists
+check_updates = true
+
+# (optional, default: false) Show all dependencies in the table even when up to date
+show_all = true
+
+# (optional, default: false) Disable emojis in terminal output while keeping colors
+no_emoji = false

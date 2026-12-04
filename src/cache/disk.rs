@@ -1,4 +1,4 @@
-use super::{Map, TTL_SECS, now_secs};
+use super::{Map, now_secs, ttl_for};
 use std::{env, fs, path::PathBuf};
 
 fn cache_dir() -> PathBuf {
@@ -29,7 +29,7 @@ pub fn save(map: &Map) {
     let now = now_secs();
     let active: Map = map
         .iter()
-        .filter(|(_, e)| now.saturating_sub(e.ts) < TTL_SECS)
+        .filter(|(k, e)| now.saturating_sub(e.ts) < ttl_for(k, &e.latest))
         .map(|(k, v)| (k.clone(), v.clone()))
         .collect();
     let Ok(json) = serde_json::to_string(&active) else { return };

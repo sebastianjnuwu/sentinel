@@ -27,7 +27,7 @@ pub fn collect(dir: &Path) -> Vec<OutdatedPkg> {
     let providers = parse_tf_lock(dir);
     crate::pool::map_bounded(&providers, |(prov, cur)| {
         let key = format!("tf:{prov}");
-        let latest = if let Some((t, _)) = crate::cache::get(&key) { t } else {
+        let latest = if let Some((t, _)) = crate::cache::get_for(&key, cur) { t } else {
             let data: Value = crate::http::agent().get(&format!("https://registry.terraform.io/v1/providers/{prov}/versions"))
                 .call().ok()?.into_body().read_json().ok()?;
             let lat = data.get("versions")?.as_array()?.last()?.get("version")?.as_str()?.to_string();

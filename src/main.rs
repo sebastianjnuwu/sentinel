@@ -7,16 +7,17 @@ fn main() {
     let started = Instant::now();
     let opts = cli::parse();
     let cfg = config::load(&opts.root);
+    console::set_no_emoji(opts.no_emoji || cfg.no_emoji);
     cache::init(!opts.no_cache);
     let quiet = opts.json || opts.sarif;
 
     let projects = discover::discover_projects(&opts.root, opts.max_depth, &cfg.ignore_dirs);
     if projects.is_empty() {
-        if !quiet { println!("🔍 No supported projects found in {}.", opts.root.display()); }
+        if !quiet { println!("{}No supported projects found in {}.", console::e("🔍 "), opts.root.display()); }
         return;
     }
     if !quiet {
-        println!("🛡️  Sentinel: scanning {} project(s) in {}...", projects.len(), opts.root.display());
+        println!("{}Sentinel: scanning {} project(s) in {}...", console::e("🛡️  "), projects.len(), opts.root.display());
     }
 
     let upd_handle = (!quiet && cfg.check_updates).then(|| std::thread::spawn(update::fetch_latest_tag));

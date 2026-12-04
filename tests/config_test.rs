@@ -47,3 +47,16 @@ fn deny_licenses_gpl_does_not_block_lgpl_or_mit() {
     assert_eq!(out2.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&out2.stderr).contains("denied license"));
 }
+
+#[test]
+fn show_all_displays_up_to_date_packages_in_report() {
+    let tmp = TempDir::new("cfg-show-all");
+    tmp.write("sentinel.toml", "show_all = true\n");
+    tmp.write("package.json", r#"{"name":"t","dependencies":{"left-pad":"1.3.0"}}"#);
+    let out = run(&["--json", tmp.s()]);
+    assert!(out.status.success());
+    let v = json(&out);
+    let pkgs = v["outdated"].as_object().unwrap().values().next().unwrap().as_array().unwrap();
+    assert_eq!(pkgs[0]["name"], "left-pad");
+    assert_eq!(pkgs[0]["kind"], "OK");
+}

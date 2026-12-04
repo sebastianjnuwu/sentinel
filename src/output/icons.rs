@@ -1,4 +1,5 @@
 pub fn manager_icon(manager: &str) -> &'static str {
+    if !crate::console::use_emoji() { return ""; }
     match manager {
         "npm" | "pnpm" | "yarn" | "bun" => "🟩",
         "go" => "🐹",
@@ -19,12 +20,13 @@ pub fn manager_icon(manager: &str) -> &'static str {
 }
 
 pub fn severity_style(kind: &str) -> (&'static str, &'static str) {
-    let c = crate::console::c;
+    let (c, e) = (crate::console::c, crate::console::e);
     match kind {
-        "MAJOR" => ("🔴", c("\x1b[1;31m")),
-        "MINOR" => ("🟡", c("\x1b[1;33m")),
-        "PATCH" => ("🟢", c("\x1b[1;32m")),
-        _ => ("⚪", c("\x1b[37m")),
+        "MAJOR" => (e("🔴 "), c("\x1b[1;31m")),
+        "MINOR" => (e("🟡 "), c("\x1b[1;33m")),
+        "PATCH" => (e("🟢 "), c("\x1b[1;32m")),
+        "OK" => (e("✅ "), c("\x1b[32m")),
+        _ => (e("⚪ "), c("\x1b[37m")),
     }
 }
 

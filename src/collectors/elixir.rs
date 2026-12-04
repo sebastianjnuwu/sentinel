@@ -25,7 +25,7 @@ pub fn collect(dir: &Path) -> ProjectScan {
     let direct = deps.iter().map(|(n, v)| ("Hex", n.clone(), v.clone())).collect();
     let pairs = crate::pool::map_bounded(&deps, |(name, cur)| {
         let key = format!("hex:{name}");
-        let (latest, license) = if let Some(hit) = crate::cache::get(&key) { hit } else {
+        let (latest, license) = if let Some(hit) = crate::cache::get_for(&key, cur) { hit } else {
             let data: Value = crate::http::agent().get(&format!("https://hex.pm/api/packages/{name}"))
                 .header("User-Agent", crate::http::user_agent()).call().ok()?.into_body().read_json().ok()?;
             let lat = data.get("latest_stable_version").or_else(|| data.get("latest_version"))?.as_str()?.to_string();

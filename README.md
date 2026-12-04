@@ -148,7 +148,8 @@ sentinel --sarif /path/to/workspace > sentinel.sarif
 | `--fail-on-cve` | Exit with code `1` if any CVE/GHSA advisory is found |
 | `--fail-on-major` | Exit with code `1` if any `MAJOR` update is found |
 | `--depth <N>` | Maximum recursive directory depth (default: `3`) |
-| `--no-cache` | Bypass the 15-minute local registry & OSV cache |
+| `--no-cache` | Bypass the local registry & OSV cache |
+| `--no-emoji` | Disable emojis in terminal output while keeping colors |
 | `-u`, `--update` | Download and install the latest Sentinel release |
 | `-V`, `--version` | Print version |
 | `-h`, `--help` | Print help |
@@ -166,10 +167,13 @@ sentinel --sarif /path/to/workspace > sentinel.sarif
 Create an optional `sentinel.toml` in your project or workspace root:
 
 ```toml
-ignore_packages = ["legacy-pkg", "ureq"]
-ignore_dirs = ["examples", "fixtures"]
-deny_licenses = ["GPL", "AGPL"]
-check_updates = true   # set to false to disable background update check
+# All options are optional
+ignore_packages = ["legacy-pkg", "ureq"]  # (optional, default: [])
+ignore_dirs = ["examples", "fixtures"]    # (optional, default: [])
+deny_licenses = ["GPL", "AGPL"]           # (optional, default: [])
+check_updates = true                      # (optional, default: true)
+show_all = false                          # (optional, default: false) show up-to-date packages in table
+no_emoji = false                          # (optional, default: false) disable emojis while keeping colors
 ```
 
 ---

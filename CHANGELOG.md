@@ -13,6 +13,16 @@ All notable changes to **Sentinel** will be documented in this file.
   [RUSTSEC-2026-0594](https://rustsec.org/advisories/RUSTSEC-2026-0594.html)
   (`cookie` via `ureq` -> `cookie_store`). Lockfile-only change; no API impact.
 
+## [Unreleased]
+
+### Added
+- `show_all = true` option in `sentinel.toml` (default: `false`) to display all dependencies—including up-to-date (`✅ OK`) packages—in the terminal table and JSON report.
+- `--no-emoji` CLI flag and `no_emoji = true` option in `sentinel.toml` (default: `false`) to disable emojis while preserving ANSI colors and table alignment.
+
+### Changed
+- Replaced flat 15-minute cache TTL with smart per-key TTLs (`5m` registries, `3m` empty OSV results, `10m` OSV hits, `15m` self-update check) and automatic stale-entry invalidation (`cache::get_for`) when a local dependency version is newer than the cached latest version.
+- Documented `(optional, default: ...)` annotations for all configuration keys in `sentinel.toml` and `README.md`.
+
 ## [1.0.1] - 2026-11-22
 
 ### Added

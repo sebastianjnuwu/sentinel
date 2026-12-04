@@ -48,4 +48,6 @@ fn maps_osv_ecosystems_and_memory_cache() {
     cache::init(true);
     cache::set("test:k".into(), "1.0.0".into(), "MIT".into());
     assert_eq!(cache::get("test:k"), Some(("1.0.0".into(), "MIT".into())));
+    assert_eq!(cache::get_for("test:k", "1.0.0"), Some(("1.0.0".into(), "MIT".into())));
+    assert_eq!(cache::get_for("test:k", "2.0.0"), None);
 }

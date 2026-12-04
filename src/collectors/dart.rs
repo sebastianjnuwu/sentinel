@@ -27,7 +27,7 @@ pub fn collect(dir: &Path) -> (Vec<OutdatedPkg>, Vec<LockEntry>) {
     let direct = deps.iter().map(|(n, v)| ("Pub", n.clone(), v.clone())).collect();
     let out = crate::pool::map_bounded(&deps, |(name, cur)| {
         let key = format!("pub:{name}");
-        let latest = if let Some((t, _)) = crate::cache::get(&key) { t } else {
+        let latest = if let Some((t, _)) = crate::cache::get_for(&key, cur) { t } else {
             let data: Value = crate::http::agent().get(&format!("https://pub.dev/api/packages/{name}")).call().ok()?.into_body().read_json().ok()?;
             let lat = data.get("latest")?.get("version")?.as_str()?.to_string();
             crate::cache::set(key, lat.clone(), "-".into());
