@@ -9,6 +9,7 @@ pub struct CliOpts {
     pub no_cache: bool,
     pub no_emoji: bool,
     pub max_depth: usize,
+    pub ignore_dirs: Vec<String>,
 }
 
 fn die(msg: &str) -> ! {
@@ -21,6 +22,7 @@ pub fn parse() -> CliOpts {
     let mut o = CliOpts {
         root: PathBuf::new(), json: false, sarif: false,
         fail_on_cve: false, fail_on_major: false, no_cache: false, no_emoji: false, max_depth: 3,
+        ignore_dirs: Vec::new(),
     };
     let (mut root, mut i) = (None, 0);
     while i < args.len() {
@@ -38,6 +40,16 @@ pub fn parse() -> CliOpts {
                 let raw = args.get(i + 1).unwrap_or_else(|| die("--depth requires a number"));
                 o.max_depth = raw.parse().unwrap_or_else(|_| die(&format!("invalid --depth: {raw}")));
                 i += 1;
+            }
+            "--ignore" => {
+                let raw = args.get(i + 1).unwrap_or_else(|| die("--ignore requires a directory name or path"));
+                push_ignore_list(&mut o.ignore_dirs, raw);
+                i += 1;
+            }
+            a if a.starts_with("--ignore=") => {
+                let raw = &a["--ignore=".len()..];
+                if raw.is_empty() { die("--ignore requires a directory name or path"); }
+                push_ignore_list(&mut o.ignore_dirs, raw);
             }
             a if a.starts_with('-') => die(&format!("unknown flag: {a}")),
             a if root.is_none() => root = Some(PathBuf::from(a)),
@@ -60,9 +72,19 @@ fn print_help() {
     println!("  --fail-on-cve     Exit with code 1 if any CVE/GHSA is found");
     println!("  --fail-on-major   Exit with code 1 if any MAJOR update is found");
     println!("  --depth <N>       Max directory scan depth (default: 3)");
+    println!("  --ignore <DIRS>   Ignore directory name(s) or relative path(s) (repeatable or comma-separated)");
     println!("  --no-cache        Bypass local registry cache");
     println!("  --no-emoji        Disable emojis while keeping colors");
     println!("  -u, --update      Download and install the latest Sentinel release");
     println!("  -V, --version     Print version");
     println!("  -h, --help        Print help");
+}
+
+fn push_ignore_list(dst: &mut Vec<String>, raw: &str) {
+    for part in raw.split(',') {
+        let cleaned = part.trim().trim_matches(|c| c == '/' || c == '\\');
+        if !cleaned.is_empty() {
+            dst.push(cleaned.replace('\\', "/"));
+        }
+    }
 }
