@@ -11,7 +11,11 @@ fn main() {
     cache::init(!opts.no_cache);
     let quiet = opts.json || opts.sarif;
 
-    let projects = discover::discover_projects(&opts.root, opts.max_depth, &cfg.ignore_dirs);
+    let mut ignore_dirs = cfg.ignore_dirs.clone();
+    ignore_dirs.extend(discover::load_sentinelignore(&opts.root));
+    ignore_dirs.extend(opts.ignore_dirs.iter().cloned());
+
+    let projects = discover::discover_projects(&opts.root, opts.max_depth, &ignore_dirs);
     if projects.is_empty() {
         if !quiet { println!("{}No supported projects found in {}.", console::e("🔍 "), opts.root.display()); }
         return;
