@@ -28,12 +28,8 @@ fn is_project_dir(dir: &Path) -> bool {
 }
 
 pub fn load_sentinelignore(root: &Path) -> Vec<String> {
-    let Ok(content) = fs::read_to_string(root.join(".sentinelignore")) else {
-        return Vec::new();
-    };
-    content
-        .lines()
-        .map(|l| l.trim())
+    let Ok(content) = fs::read_to_string(root.join(".sentinelignore")) else { return Vec::new() };
+    content.lines().map(str::trim)
         .filter(|l| !l.is_empty() && !l.starts_with('#'))
         .map(|l| l.trim_matches(|c| c == '/' || c == '\\').replace('\\', "/"))
         .filter(|l| !l.is_empty())
@@ -47,19 +43,11 @@ pub fn discover_projects(root: &Path, max_depth: usize, extra_skip: &[String]) -
 }
 
 fn is_ignored(root: &Path, path: &Path, name: &str, extra_skip: &[String]) -> bool {
-    if extra_skip.is_empty() {
-        return false;
-    }
-    let rel = path
-        .strip_prefix(root)
-        .ok()
-        .map(|p| p.to_string_lossy().replace('\\', "/"));
-    extra_skip.iter().any(|pattern| {
-        let p = pattern.trim().trim_matches(|c| c == '/' || c == '\\').replace('\\', "/");
-        if p.is_empty() {
-            return false;
-        }
-        p == name || rel.as_deref() == Some(p.as_str())
+    if extra_skip.is_empty() { return false; }
+    let rel = path.strip_prefix(root).ok().map(|p| p.to_string_lossy().replace('\\', "/"));
+    extra_skip.iter().any(|pat| {
+        let p = pat.trim().trim_matches(|c| c == '/' || c == '\\').replace('\\', "/");
+        !p.is_empty() && (p == name || rel.as_deref() == Some(p.as_str()))
     })
 }
 
