@@ -49,7 +49,7 @@
 
 ## ⚡ Why Sentinel?
 
-- **Instant & Lightweight:** Single native Rust binary with zero runtime dependencies, HTTP Keep-Alive pooling (`rustls`), bounded 16-worker concurrency, and an atomic 15-minute local cache (`~0.01s–0.20s` on cached runs).
+- **Instant & Lightweight:** Single native Rust binary with zero runtime dependencies, HTTP Keep-Alive pooling (`rustls`), bounded 16-worker concurrency, and an atomic smart-TTL local cache (`~0.01s–0.20s` on cached runs).
 - **Direct & Transitive Security:** Parses **12 lockfile formats** natively (no external CLIs or `node_modules` required) and queries [Google OSV](https://osv.dev/) in batches for `CVE`, `GHSA`, `RUSTSEC`, `GO`, and `PYSEC` advisories.
 - **License Visibility:** Displays package licenses (`MIT`, `Apache-2.0`, `ISC`, etc.) and highlights copyleft licenses (`GPL`/`AGPL`).
 - **CI/CD Ready:** Built-in `--json`, **SARIF 2.1.0** (`--sarif` for GitHub Security), and quality-gate flags (`--fail-on-cve`, `--fail-on-major`).
@@ -129,8 +129,11 @@ sentinel
 # Scan a specific workspace
 sentinel /path/to/workspace
 
-# Force fresh registry & OSV queries (bypass 15-min cache)
+# Force fresh registry & OSV queries (bypass local cache)
 sentinel --no-cache
+
+# Ignore specific directories or relative paths (repeatable / comma-separated)
+sentinel --ignore examples,fixtures --ignore others/templates
 
 # Output machine-readable JSON
 sentinel --json /path/to/workspace
@@ -148,6 +151,7 @@ sentinel --sarif /path/to/workspace > sentinel.sarif
 | `--fail-on-cve` | Exit with code `1` if any CVE/GHSA advisory is found |
 | `--fail-on-major` | Exit with code `1` if any `MAJOR` update is found |
 | `--depth <N>` | Maximum recursive directory depth (default: `3`) |
+| `--ignore <DIRS>` | Ignore directory name(s) or relative path(s) (repeatable or comma-separated) |
 | `--no-cache` | Bypass the local registry & OSV cache |
 | `--no-emoji` | Disable emojis in terminal output while keeping colors |
 | `-u`, `--update` | Download and install the latest Sentinel release |
@@ -174,6 +178,17 @@ deny_licenses = ["GPL", "AGPL"]           # (optional, default: [])
 check_updates = true                      # (optional, default: true)
 show_all = false                          # (optional, default: false) show up-to-date packages in table
 no_emoji = false                          # (optional, default: false) disable emojis while keeping colors
+```
+
+### Ignoring Directories (`.sentinelignore`)
+
+You can also place a `.sentinelignore` file in the workspace root (one directory name or relative path per line; blank lines and `#` comments are ignored). Entries from `.sentinelignore`, `sentinel.toml` (`ignore_dirs`), and `--ignore` are combined:
+
+```gitignore
+# Ignore by directory name or relative path
+examples
+fixtures
+others/templates
 ```
 
 ---
@@ -203,12 +218,12 @@ Every Rust source file strictly enforces a **<= 70 lines** modular limit (see [A
 src/
 ├── main.rs            # CLI entry point & parallel orchestration
 ├── cli.rs             # Argument & flag parser
-├── config.rs          # sentinel.toml loader
-├── cache.rs           # Atomic 15-minute local disk cache
+├── cache/             # Atomic smart-TTL local disk cache
+├── config/            # sentinel.toml & license policy loader
 ├── http.rs            # Shared ureq Keep-Alive HTTP agent (rustls)
 ├── pool.rs            # Bounded 16-worker thread pool
-├── discover.rs        # Recursive project discovery
-├── osv.rs             # Google OSV batch vulnerability client
+├── discover.rs        # Recursive project discovery & .sentinelignore
+├── osv/               # Google OSV batch vulnerability client
 ├── collectors/        # 14 per-ecosystem collectors
 ├── lockfiles/         # 12 native lockfile parsers (transitive OSV)
 └── output/            # Compact Unicode table, icons & SARIF 2.1.0
